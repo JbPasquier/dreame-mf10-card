@@ -1,0 +1,125 @@
+# Minimal Home Assistant dev config for the Dreame MF10 card.
+#
+# - Loads the card from the Vite preview server (started with `npm start`).
+# - Exposes template entities that mimic the dreame_mf10 integration (same entity
+#   IDs) backed by input_* helpers, so the card can be exercised end-to-end
+#   without the real device or cloud credentials.
+#
+# Usage:
+#   npm start               # vite build --watch + preview on :4000
+#   npm run start:hass      # docker HA on :8123 using this config
+#   open http://localhost:8123, add the card, pick the fan.* / select.* /
+#   switch.* / sensor.* entities below.
+
+default_config:
+
+frontend:
+  extra_module_url:
+    - http://localhost:4000/dreame-mf10-card.js
+
+# Backing state for the template entities (the card drives these via services).
+input_boolean:
+  dreame_mf10_on:
+    initial: true
+  dreame_mf10_rotation:
+    initial: true
+
+input_number:
+  dreame_mf10_speed:
+    name: Fan speed
+    min: 0
+    max: 100
+    step: 1
+    initial: 60
+  dreame_mf10_temperature:
+    name: Temperature
+    min: 10
+    max: 40
+    step: 0.1
+    initial: 23.4
+    unit_of_measurement: "°C"
+
+input_select:
+  dreame_mf10_mode:
+    name: Fan mode
+    options: ["ai", "powerful", "night", "manual", "natural"]
+    initial: manual
+  dreame_mf10_oscillation:
+    name: Oscillation
+    options: ["off", "left", "right", "both", "both_sync", "both_staggered"]
+    initial: both_sync
+
+template:
+  # fan.dreame_mf10 — power, speed, preset mode
+  - fan:
+      - name: Dreame MF10
+        object_id: dreame_mf10
+        unique_id: dreame_mf10
+        state: "{{ states('input_boolean.dreame_mf10_on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.dreame_mf10_on
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.dreame_mf10_on
+        percentage: "{{ states('input_number.dreame_mf10_speed') | int(0) }}"
+        set_percentage:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.dreame_mf10_speed
+            data:
+              value: "{{ percentage }}"
+        speed_count: 10
+        preset_modes: ["ai", "powerful", "night", "manual", "natural"]
+        preset_mode: "{{ states('input_select.dreame_mf10_mode') }}"
+        set_preset_mode:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.dreame_mf10_mode
+            data:
+              option: "{{ preset_mode }}"
+
+  # select.dreame_mf10_oscillation — blade oscillation
+  - select:
+      - name: Blade oscillation
+        object_id: dreame_mf10_oscillation
+        unique_id: dreame_mf10_oscillation
+        state: "{{ states('input_select.dreame_mf10_oscillation') }}"
+        options:
+          - "off"
+          - "left"
+          - "right"
+          - "both"
+          - "both_sync"
+          - "both_staggered"
+        select_option:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.dreame_mf10_oscillation
+            data:
+              option: "{{ option }}"
+
+  # switch.dreame_mf10_device_rotation — base rotation
+  - switch:
+      - name: Device rotation
+        object_id: dreame_mf10_device_rotation
+        unique_id: dreame_mf10_device_rotation
+        state: "{{ states('input_boolean.dreame_mf10_rotation') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.dreame_mf10_rotation
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.dreame_mf10_rotation
+
+  # sensor.dreame_mf10_temperature — ambient temperature
+  - sensor:
+      - name: Temperature
+        object_id: dreame_mf10_temperature
+        unique_id: dreame_mf10_temperature
+        unit_of_measurement: "°C"
+        state: "{{ states('input_number.dreame_mf10_temperature') }}"

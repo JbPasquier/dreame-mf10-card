@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output — shipped via GitHub release assets (see .github/workflows/release.yaml).
+dist/
+
+# Vite / TS build temp
+.vite/
+*.tsbuildinfo
+
+# Local dev & secrets
+*.local
+.env
+.env.*
+
+# Local Home Assistant dev instance
+.hass_dev/*
+!.hass_dev/configuration.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
