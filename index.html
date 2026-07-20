@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dreame MF10 Card — dev harness</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        /* Approximate Home Assistant theme tokens consumed by the card CSS. */
+        --primary-color: #03a9f4;
+        --text-primary-color: #ffffff;
+        --card-background-color: #ffffff;
+        --input-background-color: #ffffff;
+        --primary-text-color: #212121;
+        --secondary-text-color: #727272;
+        --disabled-text-color: #bdbdbd;
+        --divider-color: rgba(0, 0, 0, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --card-background-color: #1c1c1c;
+          --input-background-color: #1c1c1c;
+          --primary-text-color: #e1e1e1;
+          --secondary-text-color: #9b9b9b;
+          --disabled-text-color: #6f6f6f;
+          --divider-color: rgba(255, 255, 255, 0.12);
+        }
+      }
+      body {
+        font-family: Roboto, system-ui, sans-serif;
+        margin: 0;
+        padding: 32px;
+        background: #f5f7fa;
+        display: grid;
+        grid-template-columns: 360px 360px;
+        gap: 24px;
+        align-items: start;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #111418;
+        }
+      }
+      .stage {
+        background: var(--card-background-color);
+        color: var(--primary-text-color);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+      }
+      .stage h2 {
+        margin: 0;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--secondary-text-color);
+        padding: 16px 16px 0;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <h2>Card (fan on)</h2>
+      <div id="card-on"></div>
+    </div>
+    <div class="stage">
+      <h2>Card (fan off)</h2>
+      <div id="card-off"></div>
+    </div>
+    <script type="module" src="./dev/main.ts"></script>
+  </body>
+</html>
